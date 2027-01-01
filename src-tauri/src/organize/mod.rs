@@ -23,6 +23,8 @@ mod archived_picks_tests;
 mod rescan_tests;
 #[cfg(test)]
 mod test_trash;
+#[cfg(all(test, windows))]
+mod windows_trash_tests;
 
 fn file_name(path: &Path) -> String {
     path.file_name()
