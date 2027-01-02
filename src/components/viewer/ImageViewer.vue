@@ -5,13 +5,14 @@
 // survey of the current burst (SurveyView)
 // ============================================================
 
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useViewStore } from '@/stores/viewStore'
 import { useImageLoader } from '@/composables/useImageLoader'
 import { useImageZoom } from '@/composables/useImageZoom'
 import { useAmbientColor } from '@/composables/useAmbientColor'
 import { useAfFocus } from '@/composables/useAfFocus'
+import { useCompareExit } from '@/composables/useCompareExit'
 import { useAfPointStore } from '@/stores/afPointStore'
 import { uprightAspect } from '@/core/afPoint'
 import { convertFileSrc } from '@tauri-apps/api/core'
@@ -109,23 +110,7 @@ const currentFileName = computed(() => {
   return extractFileName(pair.jpgPath)
 })
 
-// Watch: if compareIndex pair gets deleted, exit compare
-watch(
-  () => {
-    if (view.compareMode && view.compareIndex !== null) {
-      return session.pairs[view.compareIndex]?.status
-    }
-    return null
-  },
-  (status) => {
-    if (status === 'deleted' && view.compareMode) {
-      view.exitCompare()
-      view.showToast('基准图已被标记删除，已退出对比模式', 'info')
-    }
-  },
-  // After the mark toast (a 'pre' watcher), so this explanation is the one shown
-  { flush: 'post' },
-)
+useCompareExit()
 
 function handleSwapCompare() {
   view.swapCompare(session.currentIndex)
